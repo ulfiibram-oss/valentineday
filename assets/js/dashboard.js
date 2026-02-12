@@ -1,54 +1,25 @@
 import { supabase } from "./supabase.js";
 
-async function init() {
-    const { data: { session } } = await supabase.auth.getSession();
+function init() {
+    const user = JSON.parse(localStorage.getItem("valentine_user"));
 
-    if (!session) {
-        console.log("⚠️ No user signed in, redirecting to login...");
+    if (!user) {
+        console.log("⚠️ No login session, redirecting...");
         window.location.href = "index.html";
         return;
     }
 
-    console.log("✅ User signed in:", session.user.email);
+    console.log("✅ Logged in as:", user.username);
 
-    try {
-        const { data, error } = await supabase
-            .from("users")
-            .select("displayName, message")
-            .eq("email", session.user.email)
-            .single();
+    document.getElementById("welcome").innerText =
+        "Happy Valentine, " + user.username + " 💕";
 
-        if (error || !data) {
-            console.error("❌ No user document found for:", session.user.email);
-            document.getElementById("welcome").innerText = "Welcome!";
-            document.getElementById("message").innerText =
-                "Your profile is not set up yet.";
-            return;
-        }
-
-        console.log("✅ User data loaded:", data);
-
-        document.getElementById("welcome").innerText =
-            "Happy Valentine, " + data.displayName + " 💕";
-
-        document.getElementById("message").innerText =
-            data.message || "You are loved ❤️";
-
-    } catch (error) {
-        console.error("❌ Error loading user data:", error.message);
-        document.getElementById("welcome").innerText = "Welcome!";
-        document.getElementById("message").innerText =
-            "Error loading your message. Check console.";
-    }
+    document.getElementById("message").innerText =
+        user.message || "You are loved ❤️";
 }
 
-async function logout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-        console.error("❌ Logout error:", error.message);
-        return;
-    }
-    console.log("✅ Signed out successfully");
+function logout() {
+    localStorage.removeItem("valentine_user");
     window.location.href = "index.html";
 }
 
